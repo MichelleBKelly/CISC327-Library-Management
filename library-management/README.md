@@ -4,16 +4,25 @@ A small Flask REST API for tracking books, members, and loans. Data is stored
 **in memory** (plain Python objects, no database) and is reset every time the
 app restarts — this project is meant to run before you've covered databases.
 
+## Prerequisites
+
+- Python 3.12+
+- Docker Desktop (or Docker Engine) for the containerized run
+- Playwright Chromium (installed once after pip install)
+
 ## Setup
+
+From the `library-management/` folder:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+python -m playwright install chromium
 python run.py
 ```
 
-The API runs at `http://127.0.0.1:5000`.
+The API and HTML UI listen on `0.0.0.0:5000` (reachable at `http://127.0.0.1:5000`).
 
 ## Web UI
 
@@ -61,6 +70,46 @@ app working without a REST client, and calls the same in-memory store.
 
 ## Tests
 
+Unit / API tests (no browser):
+
 ```bash
-pytest
+pytest --ignore=tests/e2e
 ```
+
+### End-to-end (Playwright)
+
+Start the app in one terminal (`python run.py`), then in another:
+
+```bash
+python -m pytest tests/e2e -v --headed
+```
+
+E2E files:
+
+- `tests/e2e/test_a4_ethan_lee.py`
+- `tests/e2e/test_a4_michelle_kelly.py`
+
+Each scenario creates its own data so tests stay independent despite the in-memory store.
+
+## Docker
+
+From the **repository root** (the folder that contains this `library-management/` directory):
+
+```bash
+docker build -t cisc327-a4 .
+docker run --rm -p 5000:5000 cisc327-a4
+```
+
+Open `http://127.0.0.1:5000/` in a browser. Stop the container with Ctrl+C (or `docker stop` if started detached).
+
+Run the same E2E suite against the container (app must not also be running locally on port 5000):
+
+```bash
+# terminal 1 — container
+docker run --rm -p 5000:5000 cisc327-a4
+
+# terminal 2 — from library-management/
+python -m pytest tests/e2e -v --headed
+```
+
+**Note:** data is in memory only. Stopping the container (or local Flask process) clears books, members, and loans.

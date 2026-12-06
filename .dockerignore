@@ -1,0 +1,14 @@
+.git
+.github
+**/.venv
+**/venv
+**/__pycache__
+**/.pytest_cache
+**/.coverage
+**/htmlcov
+**/*.pyc
+.idea
+.vscode
+report-assets
+*.md
+!library-management/README.md
